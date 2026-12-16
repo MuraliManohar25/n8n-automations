@@ -1,0 +1,210 @@
+{
+  "name": "linkdien auto post",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1ssDqjAvJuWAMJ-QaVX-qzSN0dxJsM6idMNXtJyqZOdo",
+          "mode": "list",
+          "cachedResultName": "workflow",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ssDqjAvJuWAMJ-QaVX-qzSN0dxJsM6idMNXtJyqZOdo/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1ssDqjAvJuWAMJ-QaVX-qzSN0dxJsM6idMNXtJyqZOdo/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a1661698-90e5-4813-bfde-5ae57df08527",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "fHFxN1txbVBly5v2",
+          "name": "Google Sheets Trigger account 2603"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        208,
+        192
+      ],
+      "id": "136d1131-8a3b-4b9a-b8a9-9875af40d1e4",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aynSZyvuqZz4rz45",
+          "name": "Google Gemini(PaLM) Api account 6543"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        576,
+        192
+      ],
+      "id": "d4e8a27d-cb19-43b7-a5d5-36fc4398b7d5",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aynSZyvuqZz4rz45",
+          "name": "Google Gemini(PaLM) Api account 6543"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "person": "6guVhauNxe",
+        "text": "={{ $('ai summary').item.json.text }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        1024,
+        0
+      ],
+      "id": "d75929dc-8e3d-4c0d-9aea-a55b90cd3939",
+      "name": "Create a post",
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "74LOIxYsAf7ZmyR2",
+          "name": "LinkedIn account 1836"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "= System: \"You are a social media strategist with expertise in content adaptation\"\n\n  User: \"Analyze this article and create a summary that:\n  1. Captures the 3 most important insights\n  2. Includes any actionable advice or tips\n  3. Maintains the original tone and perspective\n  4. Highlights implications for the target audience\n  5. Stays under 200 words for social media adaptation\ndont give here is a summary directly give the summary.\n  Article:  {{ $json.newslinks }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        208,
+        0
+      ],
+      "id": "4e48ec09-d433-4d02-a502-17820d87f769",
+      "name": "ai summary"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Assume the role of an industry expert and draft a LinkedIn post discussing key points from a news article relevant to artificial intelligence. The post should provide insightful analysis, connect with current industry trends, and encourage professional engagement or discussion. Highlight any notable implications for the industry. Since LinkedIn supports detailed posts, ensure it is informative and structured. Include a professional call to action. Here's a summary of the article:{{ $json.text }}",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8,
+      "position": [
+        576,
+        0
+      ],
+      "id": "4040cb13-bbb8-4d76-8513-2de527a84647",
+      "name": "linkdien summary"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "ai summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "ai summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "linkdien summary",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a post": {
+      "main": [
+        []
+      ]
+    },
+    "ai summary": {
+      "main": [
+        [
+          {
+            "node": "linkdien summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "linkdien summary": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "da048c16-20b5-4b0a-80ef-a8f1d66f7439",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "969257b09ad2942bbaff2e2288304f4969030574d109cdeca05bf11f630884df"
+  },
+  "nodeGroups": [],
+  "id": "iX2ByS3AZiIEapqH",
+  "tags": []
+}
